@@ -1,0 +1,17 @@
+{
+  "name": "github-project-tools",
+  "owner": {
+    "name": "Ross Jackson",
+    "email": "ross@example.com"
+  },
+  "metadata": {
+    "description": "Local Cursor plugin marketplace for GitHub project tooling and app development workflows."
+  },
+  "plugins": [
+    {
+      "name": "github-ticket-generator",
+      "source": "plugins/github-ticket-generator",
+      "description": "Plan-mode workflow to gather requirements and create GitHub Issues on a Project (v2) board, formatted for app-coder handoff."
+    }
+  ]
+}

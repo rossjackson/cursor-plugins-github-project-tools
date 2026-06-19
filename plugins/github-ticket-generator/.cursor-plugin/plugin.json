@@ -1,0 +1,17 @@
+{
+  "name": "github-ticket-generator",
+  "displayName": "GitHub Ticket Generator",
+  "description": "Gather requirements in Plan mode, then create a GitHub Issue and add it to a GitHub Project (v2) board.",
+  "version": "0.1.0",
+  "author": {
+    "name": "Ross Jackson"
+  },
+  "keywords": [
+    "github",
+    "issues",
+    "projects",
+    "planning",
+    "tickets"
+  ],
+  "category": "developer-tools"
+}

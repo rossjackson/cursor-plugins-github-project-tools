@@ -1,0 +1,133 @@
+---
+description: >-
+  Conventions for GitHub Issues created by github-ticket-generator. Defines
+  ticket structure, GitHub best practices, and the app-coder handoff metadata
+  block. Apply when creating or formatting GitHub project tickets.
+alwaysApply: false
+---
+
+# GitHub Ticket Conventions
+
+Follow these conventions whenever creating or drafting a ticket via the `create-github-ticket` skill.
+
+## Title format
+
+- Pattern: `[area] Imperative summary`
+- Keep under 72 characters
+- Use lowercase area slug: `[api]`, `[ui]`, `[infra]`, `[auth]`, etc.
+- Examples:
+  - `[api] Add rate limiting to public endpoints`
+  - `[ui] Fix mobile navigation overflow on small screens`
+
+## Issue body template
+
+Use this structure in order. Omit sections only when truly empty (never omit Acceptance Criteria).
+
+```markdown
+## Summary
+
+One paragraph describing what needs to be done and why it matters.
+
+## Background / Context
+
+- What prompted this work?
+- Links to related issues, PRs, docs, or designs
+- Current behavior vs desired behavior
+
+## Acceptance Criteria
+
+- [ ] Criterion 1 — specific and testable
+- [ ] Criterion 2 — specific and testable
+- [ ] Criterion 3 — specific and testable
+
+## Technical Notes
+
+- Affected modules, files, or services
+- Implementation approach or constraints
+- Dependencies or prerequisites
+
+## Out of Scope
+
+- Items explicitly excluded from this ticket
+
+## Test Plan
+
+- [ ] Step to verify criterion 1
+- [ ] Step to verify criterion 2
+```
+
+## Labels
+
+Apply type and domain labels consistently:
+
+| Type | Default label |
+|------|---------------|
+| feature | `enhancement` |
+| bug | `bug` |
+| chore | `chore` |
+| spike | `spike` |
+
+Add domain labels as needed: `frontend`, `backend`, `api`, `infra`, `docs`, `breaking-change`.
+
+## Priority mapping
+
+Map gathered priority to GitHub Project (v2) Priority field when available:
+
+| Priority | Meaning | Project field value |
+|----------|---------|---------------------|
+| P0 | Critical / blocking | `P0` or `Urgent` |
+| P1 | High — current sprint | `P1` or `High` |
+| P2 | Medium — planned | `P2` or `Medium` |
+| P3 | Low — backlog | `P3` or `Low` |
+
+## GitHub Project (v2) fields
+
+On ticket creation, set:
+
+- **Status** → `Todo` (or the project's backlog/triage column)
+- **Priority** → from table above
+
+If the project uses custom field names, map to the closest equivalent and note any unmapped fields in the execution summary.
+
+## app-coder handoff block
+
+Every ticket MUST end with this fenced metadata block. The future `app-coder` plugin parses it to know what to implement.
+
+```app-coder
+{
+  "targetRepo": "owner/repo",
+  "issueNumber": null,
+  "type": "feature",
+  "priority": "P2",
+  "labels": ["enhancement", "api"],
+  "branchHint": "feat/short-description",
+  "acceptanceCriteria": [
+    "Criterion 1",
+    "Criterion 2"
+  ]
+}
+```
+
+Rules for the metadata block:
+
+- `targetRepo` — required; `owner/repo` where code changes land
+- `issueNumber` — set to `null` in the draft; update to the real issue number after creation
+- `type` — one of `feature`, `bug`, `chore`, `spike`
+- `priority` — `P0` | `P1` | `P2` | `P3`
+- `labels` — array of label names applied to the issue
+- `branchHint` — suggested git branch name (kebab-case)
+- `acceptanceCriteria` — flat array of criterion strings (no checkboxes)
+
+After the issue is created, update `issueNumber` in the posted issue body if the GitHub API allows editing the issue.
+
+## Quality checklist
+
+Before presenting the plan or creating the issue, verify:
+
+- [ ] Title is concise and prefixed with `[area]`
+- [ ] Summary explains what and why
+- [ ] Every acceptance criterion is testable and uses `- [ ]` checkboxes
+- [ ] Out of scope is explicit (prevents scope creep)
+- [ ] Test plan covers each acceptance criterion
+- [ ] `app-coder` metadata block is present and valid JSON
+- [ ] Target repo and project are confirmed
