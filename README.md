@@ -30,33 +30,59 @@ flowchart LR
 
 ## Installation
 
-### Option A: Local development (symlink)
+### Option A: Local development (recommended)
 
-Best for iterating on plugins in this repo:
+Use this when you are iterating on plugins in a local clone. Cursor picks up marketplace and plugin changes without pushing to GitHub.
+
+Set your marketplace path once (adjust to your clone location):
 
 ```bash
-# Symlink the whole marketplace for team/private marketplace import, or
-# symlink individual plugins for quick local testing:
+export MARKETPLACE="$HOME/repos/cursor-plugins-github-project-tools"
+```
 
-ln -s "$(pwd)/plugins/github-ticket-generator" \
+#### 1. Register the marketplace
+
+Add an entry to `~/.claude/plugins/known_marketplaces.json`. Merge this into the existing JSON object (create the file if it does not exist):
+
+```json
+"github-project-tools": {
+  "source": {
+    "source": "directory",
+    "path": "/Users/you/repos/cursor-plugins-github-project-tools"
+  },
+  "installLocation": "/Users/you/repos/cursor-plugins-github-project-tools",
+  "lastUpdated": "2026-06-19T18:45:00.000Z"
+}
+```
+
+Replace both path values with your clone path (same directory as `$MARKETPLACE`). Cursor watches this file for plugin marketplaces. A `directory` source means edits in your local repo are reflected without a GitHub push.
+
+#### 2. Symlink the plugin for local dev
+
+```bash
+mkdir -p ~/.cursor/plugins/local
+
+ln -sf "$MARKETPLACE/plugins/github-ticket-generator" \
   ~/.cursor/plugins/local/github-ticket-generator
 ```
 
-Restart Cursor or run **Developer: Reload Window**.
+#### 3. Reload and install
+
+1. **Reload Cursor** — run **Developer: Reload Window** (or restart Cursor).
+2. **Install the plugin** — open the **Marketplace** panel and install `github-ticket-generator` from **github-project-tools** (if it does not load automatically from the symlink).
+3. **Set your GitHub token** (see [Quick start](#quick-start) below).
+4. **Try it** — in Plan mode on a target repo, run `/create-github-ticket`.
 
 ### Option B: Team marketplace (GitHub repo import)
 
-For Teams/Enterprise plans:
+For Teams/Enterprise plans, share the marketplace from GitHub instead of a local directory:
 
-1. Push this repo to GitHub
-2. Go to **Cursor Dashboard → Settings → Plugins → Team Marketplaces**
-3. Click **Add Marketplace → Import from Repo**
-4. Select this repository
-5. Team members install `github-ticket-generator` from the marketplace panel
+Repo: `rossjackson/cursor-plugins-github-project-tools`
 
-### Option C: Install per project
-
-Some Cursor versions support installing plugins scoped to a specific project. Check **Cursor Settings → Plugins** after adding the marketplace.
+1. Push this repo to GitHub (if not already).
+2. Go to **Cursor Dashboard → Settings → Plugins → Team Marketplaces**.
+3. Click **Import from Repo** and select this repository.
+4. Team members install `github-ticket-generator` from the marketplace panel.
 
 ## Quick start
 
@@ -129,21 +155,16 @@ Describe the work, review the draft, approve — and the issue appears on your G
 }
 ```
 
-4. Symlink or publish via the team marketplace
+4. Register the marketplace and symlink the plugin ([Option A](#option-a-local-development-recommended)), or publish via the [team marketplace](#option-b-team-marketplace-github-repo-import)
 
 ## Development
 
 ```bash
-# Clone the marketplace
-git clone <this-repo-url>
-cd cursor-plugins-github-project-tools
-
-# Symlink a plugin for local testing
-ln -s "$(pwd)/plugins/github-ticket-generator" \
-  ~/.cursor/plugins/local/github-ticket-generator
-
-# Reload Cursor, then test with /create-github-ticket in Plan mode
+git clone <this-repo-url> "$HOME/repos/cursor-plugins-github-project-tools"
+cd "$HOME/repos/cursor-plugins-github-project-tools"
 ```
+
+Follow [Option A: Local development](#option-a-local-development-recommended) to register the marketplace and symlink plugins. After **Developer: Reload Window**, test with `/create-github-ticket` in Plan mode on a target repo.
 
 ## License
 
