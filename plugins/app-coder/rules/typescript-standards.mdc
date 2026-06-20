@@ -1,0 +1,66 @@
+---
+description: >-
+  Shared TypeScript coding standards for app-coder: clean code, arrow functions,
+  ESLint recommended rules, cyclomatic complexity ≤ 6, no barrel files, helpers
+  in sibling files, and unit tests for every source file.
+alwaysApply: false
+globs:
+  - "**/*.ts"
+  - "**/*.tsx"
+---
+
+# TypeScript Standards (app-coder)
+
+Apply these standards whenever writing or editing TypeScript in app-coder work.
+
+## Clean code (Uncle Bob)
+
+- Functions do one thing; keep them small and focused
+- Use meaningful, intention-revealing names
+- Prefer minimal nesting; extract early returns and helpers
+- Avoid comments that restate the code; code should be self-explanatory
+- Do not repeat yourself; extract shared logic to `*.helpers.ts`
+
+## Functions
+
+- Use **arrow functions** for all functions, callbacks, and Express handlers
+- Do not use `function` declarations unless a host API requires it (e.g. generators)
+
+## ESLint alignment
+
+Follow **`eslint:recommended`** conventions. Key rules:
+
+- `no-unused-vars` — remove dead code
+- `eqeqeq` — use `===` and `!==`
+- `no-var` — use `const` or `let`
+- `prefer-const` — use `const` when not reassigned
+- `complexity: ["error", 6]` — cyclomatic complexity must not exceed **6**
+
+When complexity approaches 6, split the function or move branches into `*.helpers.ts`.
+
+## Cyclomatic complexity
+
+- **Maximum complexity: 6** (hard limit)
+- Refactor before merging if any function exceeds 6
+- Prefer guard clauses and extracted helpers over nested conditionals
+
+## Module structure
+
+- **No barrel files** — never create `index.ts` or `index.tsx` that re-export other modules
+- **One primary export per implementation file** — the main module export only
+- **Helpers** belong in sibling `*.helpers.ts` files, not inline in the main file
+- Import directly from source files (e.g. `./userProfile.helpers.ts`)
+
+## Testing
+
+- **Every source file** must have a co-located unit test:
+  - `module.ts` → `module.test.ts`
+  - `Component.tsx` → `componentName.test.tsx`
+- Tests cover happy path, edge cases, and helper logic
+- Run the workspace `testCommand` from `.cursor/app-coder.config.json` when present
+
+## TypeScript
+
+- Prefer explicit types on public APIs; infer locals when obvious
+- Avoid `any`; use `unknown` and narrow when needed
+- Use strict null checks; handle `null` and `undefined` explicitly

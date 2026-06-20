@@ -7,12 +7,7 @@ A local Cursor plugin marketplace for GitHub project workflows and app developme
 | Plugin | Description |
 |--------|-------------|
 | [github-ticket-generator](plugins/github-ticket-generator/) | Plan-mode workflow to gather requirements and create GitHub Issues on a Project (v2) board |
-
-### Planned plugins
-
-| Plugin | Description |
-|--------|-------------|
-| `app-coder` | Reads tickets created by `github-ticket-generator` and implements them |
+| [app-coder](plugins/app-coder/) | Implements tickets and features using backend-coder and frontend-coder agents |
 
 ## How it works
 
@@ -21,12 +16,12 @@ flowchart LR
     marketplace["This repo (marketplace)"] --> install["Install into target repo"]
     install --> ticketGen["github-ticket-generator"]
     ticketGen --> github["GitHub Issue + Project board"]
-    github --> appCoder["app-coder (future)"]
+    github --> appCoder["app-coder"]
     appCoder --> code["Implements the ticket"]
 ```
 
 1. **github-ticket-generator** — you describe work in Plan mode; it files a structured GitHub ticket.
-2. **app-coder** (future) — picks up the ticket via the `app-coder` metadata block and writes the code.
+2. **app-coder** — picks up the ticket via the `app-coder` metadata block (or ad-hoc feature requests) and writes the code.
 
 ## Installation
 
@@ -64,6 +59,9 @@ mkdir -p ~/.cursor/plugins/local
 
 ln -sf "$MARKETPLACE/plugins/github-ticket-generator" \
   ~/.cursor/plugins/local/github-ticket-generator
+
+ln -sf "$MARKETPLACE/plugins/app-coder" \
+  ~/.cursor/plugins/local/app-coder
 ```
 
 #### 3. Reload and install
@@ -71,7 +69,7 @@ ln -sf "$MARKETPLACE/plugins/github-ticket-generator" \
 1. **Reload Cursor** — run **Developer: Reload Window** (or restart Cursor).
 2. **Install the plugin** — open the **Marketplace** panel and install `github-ticket-generator` from **github-project-tools** (if it does not load automatically from the symlink).
 3. **Set your GitHub token** (see [Quick start](#quick-start) below).
-4. **Try it** — in Plan mode on a target repo, run `/create-github-ticket`.
+4. **Try it** — in Plan mode on a target repo, run `/create-github-ticket`; then run `/app-coder` to implement the ticket.
 
 ### Option B: Team marketplace (GitHub repo import)
 
@@ -124,6 +122,16 @@ Open your target project in Cursor, switch to **Plan mode**, and run:
 
 Describe the work, review the draft, approve — and the issue appears on your GitHub Project board.
 
+### 5. Implement the ticket
+
+Open the target project where code lives and run:
+
+```
+/app-coder
+```
+
+Reference the GitHub issue URL or number, or describe the feature in natural language. See the [app-coder README](plugins/app-coder/README.md) for configuration and coding standards.
+
 ## Repository structure
 
 ```
@@ -131,9 +139,17 @@ Describe the work, review the draft, approve — and the issue appears on your G
 ├── .cursor-plugin/
 │   └── marketplace.json          # Marketplace manifest (lists all plugins)
 ├── plugins/
-│   └── github-ticket-generator/  # First plugin
+│   ├── github-ticket-generator/
+│   │   ├── .cursor-plugin/
+│   │   │   └── plugin.json
+│   │   ├── skills/
+│   │   ├── rules/
+│   │   ├── mcp.json
+│   │   └── README.md
+│   └── app-coder/
 │       ├── .cursor-plugin/
 │       │   └── plugin.json
+│       ├── agents/
 │       ├── skills/
 │       ├── rules/
 │       ├── mcp.json
@@ -164,7 +180,7 @@ git clone <this-repo-url> "$HOME/repos/cursor-plugins-github-project-tools"
 cd "$HOME/repos/cursor-plugins-github-project-tools"
 ```
 
-Follow [Option A: Local development](#option-a-local-development-recommended) to register the marketplace and symlink plugins. After **Developer: Reload Window**, test with `/create-github-ticket` in Plan mode on a target repo.
+Follow [Option A: Local development](#option-a-local-development-recommended) to register the marketplace and symlink plugins. After **Developer: Reload Window**, test with `/create-github-ticket` in Plan mode and `/app-coder` in Agent mode on a target repo.
 
 ## License
 

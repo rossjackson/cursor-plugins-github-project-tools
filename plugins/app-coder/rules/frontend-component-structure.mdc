@@ -1,0 +1,168 @@
+---
+description: >-
+  Frontend component file structure for app-coder: one folder per component,
+  PascalCase component file, camelCase helpers/styles, @emotion/css only (no sx
+  prop), single export per component file, no barrel files, unit tests per file.
+alwaysApply: false
+globs:
+  - "**/*.tsx"
+  - "**/*.styles.ts"
+  - "**/*.helpers.ts"
+---
+
+# Frontend Component Structure (app-coder)
+
+Apply when creating or editing React/Material UI components.
+
+## Folder layout
+
+Each component lives in **its own folder**. No barrel files.
+
+```
+userProfile/
+├── UserProfile.tsx
+├── userProfile.styles.ts
+├── userProfile.helpers.ts
+├── userProfile.test.tsx
+├── userProfile.styles.test.ts
+└── userProfile.helpers.test.ts
+```
+
+## Naming
+
+| File | Convention | Example |
+|------|--------------|---------|
+| Folder | camelCase base name | `userProfile/` |
+| Component | **PascalCase** filename matching export | `UserProfile.tsx` → exports `UserProfile` |
+| Styles | camelCase | `userProfile.styles.ts` |
+| Helpers | camelCase | `userProfile.helpers.ts` |
+| Tests | camelCase base + `.test` | `userProfile.test.tsx` |
+
+## Component file (`ComponentName.tsx`)
+
+- Export **only one** symbol: the main component
+- No subcomponents in the same file — each subcomponent gets its own folder
+- No helper functions inline — move to `componentName.helpers.ts`
+- No inline styles — move to `componentName.styles.ts`
+- Import styles: `import { userProfileStyles } from './userProfile.styles.ts'`
+- Import helpers: `import { formatDisplayName } from './userProfile.helpers.ts'`
+
+## Styles (`componentName.styles.ts`)
+
+- Use **`@emotion/css`** only (`css` from `@emotion/css`)
+- **Never use the MUI `sx` prop**
+- **Never use inline `style={{}}` on MUI components** for layout/theming
+- Export named style objects or class names from this file
+
+Example:
+
+```typescript
+import { css } from '@emotion/css';
+
+export const userProfileStyles = {
+  root: css`
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  `,
+  title: css`
+    font-size: 1.25rem;
+    font-weight: 600;
+  `,
+};
+```
+
+Apply in component:
+
+```tsx
+import { Box, Typography } from '@mui/material';
+import { userProfileStyles } from './userProfile.styles.ts';
+
+export const UserProfile = () => (
+  <Box className={userProfileStyles.root}>
+    <Typography className={userProfileStyles.title}>Profile</Typography>
+  </Box>
+);
+```
+
+## Helpers (`componentName.helpers.ts`)
+
+- Pure utility functions used by the component
+- Follow shared TypeScript standards (arrow functions, complexity ≤ 6)
+- Export named functions only
+
+## Subcomponents
+
+If `UserProfile` needs `UserProfileAvatar`, create a sibling folder:
+
+```
+userProfile/
+├── UserProfile.tsx
+├── ...
+userProfileAvatar/
+├── UserProfileAvatar.tsx
+├── userProfileAvatar.styles.ts
+├── userProfileAvatar.helpers.ts
+└── userProfileAvatar.test.tsx
+```
+
+Import directly: `import { UserProfileAvatar } from '../userProfileAvatar/UserProfileAvatar.tsx'`
+
+## Material UI
+
+- Use MUI components (`Box`, `Typography`, `Button`, etc.)
+- Style via Emotion `className` from `*.styles.ts`
+- Do not use `sx`, `styled()` inline in component files, or CSS modules unless the project already standardizes on them elsewhere
+
+## Tests
+
+Co-located unit tests for **every file**:
+
+- `userProfile.test.tsx` — component render and interaction
+- `userProfile.styles.test.ts` — style object exports exist and class names apply
+- `userProfile.helpers.test.ts` — helper function behavior
+
+## Example: complete `userProfile/` folder
+
+**UserProfile.tsx**
+
+```tsx
+import { Box, Typography } from '@mui/material';
+import { formatDisplayName } from './userProfile.helpers.ts';
+import { userProfileStyles } from './userProfile.styles.ts';
+
+type UserProfileProps = {
+  firstName: string;
+  lastName: string;
+};
+
+export const UserProfile = ({ firstName, lastName }: UserProfileProps) => (
+  <Box className={userProfileStyles.root}>
+    <Typography className={userProfileStyles.title}>
+      {formatDisplayName(firstName, lastName)}
+    </Typography>
+  </Box>
+);
+```
+
+**userProfile.helpers.ts**
+
+```typescript
+export const formatDisplayName = (firstName: string, lastName: string): string =>
+  `${firstName} ${lastName}`.trim();
+```
+
+**userProfile.styles.ts**
+
+```typescript
+import { css } from '@emotion/css';
+
+export const userProfileStyles = {
+  root: css`
+    padding: 16px;
+  `,
+  title: css`
+    font-weight: 600;
+  `,
+};
+```
