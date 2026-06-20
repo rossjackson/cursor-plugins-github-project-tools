@@ -1,0 +1,143 @@
+---
+description: >-
+  Backend Express module structure for app-coder: camelCase folders, one export
+  per file, helpers in sibling files, thin routes, services for business logic,
+  no barrel files, unit tests per file, complexity ≤ 6.
+alwaysApply: false
+globs:
+  - "**/routes/**/*.ts"
+  - "**/services/**/*.ts"
+  - "**/middleware/**/*.ts"
+  - "**/repositories/**/*.ts"
+---
+
+# Backend Express Structure (app-coder)
+
+Apply when creating or editing Express backend modules. Also follow `typescript-standards.mdc`.
+
+## Layering
+
+```
+routes/       → HTTP wiring only (parse request, call service, send response)
+services/     → Business logic
+middleware/   → Cross-cutting concerns (auth, validation, logging)
+repositories/ → Data access (optional; use when project has a data layer)
+```
+
+**No business logic in route files.** Routes delegate to services.
+
+## Folder layout
+
+Each module lives in **its own folder**. No barrel files.
+
+```
+src/routes/getUserRoute/
+├── getUserRoute.ts
+├── getUserRoute.helpers.ts
+└── getUserRoute.test.ts
+
+src/services/userService/
+├── userService.ts
+├── userService.helpers.ts
+└── userService.test.ts
+
+src/middleware/authMiddleware/
+├── authMiddleware.ts
+├── authMiddleware.helpers.ts
+└── authMiddleware.test.ts
+```
+
+## Naming
+
+| Item | Convention | Example |
+|------|------------|---------|
+| Folder | camelCase | `getUserRoute/` |
+| Main file | camelCase matching folder | `getUserRoute.ts` |
+| Helpers | camelCase | `getUserRoute.helpers.ts` |
+| Tests | camelCase + `.test.ts` | `getUserRoute.test.ts` |
+
+## Module file rules
+
+- **One primary export per file** (router factory, service object, or middleware function)
+- **Arrow functions** for handlers, middleware, and service methods
+- **Cyclomatic complexity ≤ 6** — extract branches to `*.helpers.ts`
+- **No barrel files** — no `index.ts` re-exports
+- Import directly from sibling helper files
+
+## Routes (`routes/*/`)
+
+Responsibilities only:
+
+1. Define route path and HTTP method
+2. Parse/validate request params and body (or delegate to middleware)
+3. Call service method
+4. Map result/errors to HTTP status and JSON response
+
+Example:
+
+```typescript
+import { Router } from 'express';
+import { getUserById } from '../../services/userService/userService.ts';
+
+export const getUserRoute = Router();
+
+getUserRoute.get('/users/:id', async (req, res, next) => {
+  try {
+    const user = await getUserById(req.params.id);
+    if (!user) {
+      res.status(404).json({ error: 'User not found' });
+      return;
+    }
+    res.json(user);
+  } catch (error) {
+    next(error);
+  }
+});
+```
+
+## Services (`services/*/`)
+
+- Contain business logic and orchestration
+- No Express `req`/`res` objects — accept typed inputs, return typed outputs
+- Throw domain errors; let route layer map to HTTP responses
+- Extract complex conditionals to `*.helpers.ts`
+
+Example:
+
+```typescript
+import { findUserById } from '../../repositories/userRepository/userRepository.ts';
+
+export const getUserById = async (id: string) => {
+  if (!id) {
+    throw new Error('User id is required');
+  }
+  return findUserById(id);
+};
+```
+
+## Middleware (`middleware/*/`)
+
+- Single responsibility (auth, rate limit, validate body)
+- Export one middleware factory or handler per file
+- Use helpers for token parsing, header checks, etc.
+
+## Tests
+
+Co-located unit tests for **every file**:
+
+- Route tests: mock services; assert status codes and response bodies
+- Service tests: mock repositories; assert business rules
+- Middleware tests: mock `req`/`res`/`next`; assert pass/reject behavior
+- Helper tests: pure function inputs/outputs
+
+## Imports
+
+- Use explicit file extensions when the project supports them (`.ts`)
+- Never import from `index.ts` barrel files
+- Prefer relative imports within the backend tree
+
+## Error handling
+
+- Services throw typed or named errors
+- Routes catch and map to HTTP responses, or call `next(error)` for centralized handlers
+- Keep error-mapping logic in helpers when branches exceed complexity budget

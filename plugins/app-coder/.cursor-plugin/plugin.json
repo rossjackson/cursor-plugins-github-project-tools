@@ -1,0 +1,17 @@
+{
+  "name": "app-coder",
+  "displayName": "App Coder",
+  "description": "Implements GitHub tickets and feature work using backend-coder and frontend-coder agents with strict TypeScript conventions.",
+  "version": "0.1.0",
+  "author": {
+    "name": "Ross Jackson"
+  },
+  "keywords": [
+    "typescript",
+    "express",
+    "mui",
+    "implementation",
+    "app-coder"
+  ],
+  "category": "developer-tools"
+}
